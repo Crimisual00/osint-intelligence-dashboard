@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>OSINT Intelligence System</title>
+
+<style>
+
+:root{
+--bg0:#02040d;
+--bg1:#071226;
+--bg2:#0d1e3f;
+
+--cyan:#49e7ff;
+--violet:#b56cff;
+--pink:#ff5bd7;
+--amber:#ffcc5a;
+--lime:#c8ff6d;
+
+--text:#eef4ff;
+--muted:#aab5da;
+
+--line:rgba(255,255,255,.08);
+
+--shadow:0 18px 52px rgba(0,0,0,.55);
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Segoe UI;
+color:var(--text);
+
+background:
+radial-gradient(circle at 10% 20%, rgba(73,231,255,.16), transparent 25%),
+radial-gradient(circle at 90% 10%, rgba(181,108,255,.18), transparent 25%),
+radial-gradient(circle at 50% 100%, rgba(255,91,215,.12), transparent 25%),
+linear-gradient(135deg,var(--bg0),var(--bg1),var(--bg2));
+
+overflow-x:hidden;
+}
+
+/* GRID */
+
+body::before{
+content:"";
+position:fixed;
+inset:0;
+
+background:
+linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+
+background-size:70px 70px;
+
+opacity:.12;
+
+animation:gridMove 16s linear infinite;
+
+pointer-events:none;
+}
+
+@keyframes gridMove{
+from{transform:translateY(0)}
+to{transform:translateY(70px)}
+}
+
+/* HEADER */
+
+.header{
+text-align:center;
+padding:60px 20px 30px;
+position:relative;
+}
+
+.title{
+
+font-size:clamp(3rem,6vw,5.8rem);
+font-weight:900;
+line-height:1.1;
+
+background:
+linear-gradient(
+90deg,
+var(--cyan),
+var(--violet),
+var(--pink),
+var(--amber),
+var(--lime)
+);
+
+-webkit-background-clip:text;
+color:transparent;
+
+text-shadow:0 0 30px rgba(73,231,255,.12);
+
+animation:glowTitle 6s infinite alternate;
+}
+
+@keyframes glowTitle{
+from{filter:drop-shadow(0 0 10px rgba(73,231,255,.1))}
+to{filter:drop-shadow(0 0 24px rgba(255,91,215,.22))}
+}
+
+.subtitle{
+max-width:1200px;
+margin:18px auto;
+line-height:1.8;
+font-size:1.08rem;
+color:var(--muted);
+}
+
+.status{
+
+display:inline-block;
+
+margin-top:16px;
+
+padding:10px 18px;
+
+border-radius:999px;
+
+border:1px solid rgba(73,231,255,.2);
+
+background:rgba(73,231,255,.06);
+
+color:var(--lime);
+
+font-weight:800;
+
+letter-spacing:.12em;
+}
+
+/* NAV */
+
+.nav{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:12px;
+padding:0 20px 20px;
+}
+
+.tab{
+
+padding:14px 18px;
+
+border-radius:14px;
+
+border:1px solid var(--line);
+
+background:rgba(255,255,255,.04);
+
+color:var(--text);
+
+cursor:pointer;
+
+transition:.25s;
+}
+
+.tab:hover,
+.tab.active{
+
+transform:translateY(-4px);
+
+background:
+linear-gradient(
+90deg,
+rgba(73,231,255,.18),
+rgba(181,108,255,.18)
+);
+
+border-color:rgba(73,231,255,.4);
+
+box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+
+/* WRAP */
+
+.wrap{
+max-width:1300px;
+margin:0 auto;
+padding:10px 20px 70px;
+}
+
+/* PANEL */
+
+.panel{
+
+display:none;
+
+background:rgba(15,23,48,.92);
+
+border:1px solid var(--line);
+
+border-radius:24px;
+
+padding:30px;
+
+box-shadow:var(--shadow);
+
+position:relative;
+
+overflow:hidden;
+}
+
+.panel.active{
+display:block;
+animation:fade .35s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.panel::before{
+content:"";
+position:absolute;
+inset:0;
+
+background:
+linear-gradient(
+135deg,
+rgba(73,231,255,.04),
+transparent 40%,
+rgba(255,91,215,.04)
+);
+
+pointer-events:none;
+}
+
+h2{
+margin-top:0;
+color:var(--cyan);
+font-size:2rem;
+padding-bottom:10px;
+border-bottom:2px solid rgba(73,231,255,.18);
+}
+
+p{
+line-height:1.8;
+color:var(--muted);
+}
+
+/* GRID */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:16px;
+margin-top:18px;
+}
+
+.card{
+
+background:rgba(255,255,255,.03);
+
+border:1px solid rgba(255,255,255,.08);
+
+padding:18px;
+
+border-radius:18px;
+
+transition:.25s;
+}
+
+.card:hover{
+transform:translateY(-4px);
+border-color:rgba(73,231,255,.25);
+}
+
+.card strong{
+display:block;
+margin-bottom:8px;
+color:var(--amber);
+font-size:1rem;
+}
+
+/* TAGS */
+
+.tag{
+display:inline-block;
+padding:7px 12px;
+border-radius:999px;
+margin:6px 6px 0 0;
+
+background:rgba(255,255,255,.04);
+
+border:1px solid rgba(255,255,255,.08);
+
+font-size:.85rem;
+}
+
+/* LIVE PANELS */
+
+.live-panel{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;
+margin-top:24px;
+}
+
+.live-card{
+
+background:rgba(255,255,255,.03);
+
+border:1px solid rgba(255,255,255,.08);
+
+border-radius:18px;
+
+padding:20px;
+
+position:relative;
+
+overflow:hidden;
+}
+
+.live-card::before{
+content:"";
+position:absolute;
+inset:0;
+
+background:
+linear-gradient(
+90deg,
+transparent,
+rgba(73,231,255,.08),
+transparent
+);
+
+animation:scan 4s linear infinite;
+}
+
+@keyframes scan{
+from{transform:translateX(-100%)}
+to{transform:translateX(100%)}
+}
+
+.metric{
+font-size:2.2rem;
+font-weight:900;
+color:var(--cyan);
+}
+
+.metric-label{
+margin-top:6px;
+color:var(--muted);
+}
+
+.bar{
+margin-top:14px;
+height:8px;
+border-radius:999px;
+overflow:hidden;
+background:rgba(255,255,255,.05);
+}
+
+.bar span{
+display:block;
+height:100%;
+
+background:
+linear-gradient(
+90deg,
+var(--cyan),
+var(--pink)
+);
+
+animation:pulsebar 3s infinite;
+}
+
+@keyframes pulsebar{
+0%{width:30%}
+50%{width:90%}
+100%{width:30%}
+}
+
+/* TERMINAL */
+
+.terminal{
+
+margin-top:30px;
+
+background:#02050d;
+
+border:1px solid rgba(73,231,255,.2);
+
+border-radius:18px;
+
+padding:20px;
+
+font-family:Consolas;
+
+overflow:hidden;
+}
+
+.line-terminal{
+color:#49e7ff;
+margin:8px 0;
+opacity:0;
+animation:terminal 8s infinite;
+}
+
+.line-terminal:nth-child(1){animation-delay:.5s}
+.line-terminal:nth-child(2){animation-delay:1.5s}
+.line-terminal:nth-child(3){animation-delay:2.5s}
+.line-terminal:nth-child(4){animation-delay:3.5s}
+.line-terminal:nth-child(5){animation-delay:4.5s}
+.line-terminal:nth-child(6){animation-delay:5.5s}
+
+@keyframes terminal{
+0%{
+opacity:0;
+transform:translateX(-10px);
+}
+15%{
+opacity:1;
+transform:translateX(0);
+}
+80%{
+opacity:1;
+}
+100%{
+opacity:0;
+}
+}
+
+/* NETWORK */
+
+.network{
+position:relative;
+height:420px;
+margin-top:30px;
+
+border-radius:24px;
+
+overflow:hidden;
+
+border:1px solid rgba(255,255,255,.08);
+
+background:
+radial-gradient(
+circle at center,
+rgba(73,231,255,.08),
+transparent 70%
+);
+}
+
+.world{
+position:absolute;
+inset:0;
+
+background:url('https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg')
+center/cover no-repeat;
+
+opacity:.12;
+}
+
+.node{
+position:absolute;
+
+width:18px;
+height:18px;
+
+border-radius:50%;
+
+background:var(--cyan);
+
+box-shadow:0 0 22px var(--cyan);
+
+animation:pulse 2s infinite;
+}
+
+.node::after{
+content:attr(data-label);
+
+position:absolute;
+
+top:24px;
+left:-20px;
+
+white-space:nowrap;
+
+font-size:.85rem;
+}
+
+@keyframes pulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.5)}
+100%{transform:scale(1)}
+}
+
+.line{
+position:absolute;
+height:2px;
+
+background:
+linear-gradient(
+90deg,
+var(--cyan),
+transparent
+);
+
+animation:flow 3s infinite;
+}
+
+@keyframes flow{
+0%{opacity:.2}
+50%{opacity:1}
+100%{opacity:.2}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="title">
+ANÁLISIS DE FINANCIACIÓN ILÍCITA DEL TERRORISMO YIHADISTA · HUELLA DIGITAL · VICTIMOLOGÍA · ENTORNO OSINT
+</div>
+
+<div class="subtitle">
+
+Sistema de análisis criminológico y victimológico orientado al estudio de la financiación ilícita del terrorismo yihadista,
+los flujos económicos digitales, la huella conductual en entornos online,
+la radicalización, la revictimización digital,
+la propagación narrativa del extremismo
+y el uso de herramientas OSINT para observación y prevención.
+
+</div>
+
+<div class="status">
+● SISTEMA ACTIVO · MONITOREO ANALÍTICO CONTINUO
+</div>
+
+</div>
+
+<!-- NAV -->
+
+<div class="nav">
+
+<button class="tab active" onclick="show('inicio',this)">
+Inicio
+</button>
+
+<button class="tab" onclick="show('estructura',this)">
+Estructura
+</button>
+
+<button class="tab" onclick="show('financiacion',this)">
+Financiación
+</button>
+
+<button class="tab" onclick="show('victimas',this)">
+Víctimas
+</button>
+
+<button class="tab" onclick="show('digital',this)">
+Digital
+</button>
+
+<button class="tab" onclick="show('osint',this)">
+OSINT
+</button>
+
+<button class="tab" onclick="show('metodologia',this)">
+Metodología
+</button>
+
+<button class="tab" onclick="show('cierre',this)">
+Cierre
+</button>
+
+</div>
+
+<div class="wrap">
+
+<!-- INICIO -->
+
+<section id="inicio" class="panel active">
+
+<h2>Centro de análisis criminal</h2>
+
+<p>
+
+El sistema representa un entorno de inteligencia criminológica aplicado al análisis de financiación ilícita,
+terrorismo yihadista, victimización indirecta y persistencia digital del daño.
+
+La propuesta integra victimología, OSINT,
+criminología, prevención y análisis de riesgo
+en un mismo ecosistema visual y analítico.
+
+</p>
+
+<div class="grid">
+
+<div class="card">
+<strong>Objeto de estudio</strong>
+Financiación ilícita y terrorismo yihadista
+</div>
+
+<div class="card">
+<strong>Enfoque</strong>
+Criminológico · victimológico · OSINT
+</div>
+
+<div class="card">
+<strong>Dimensión</strong>
+Social · psicológica · económica · digital
+</div>
+
+<div class="card">
+<strong>Objetivo</strong>
+Comprender y prevenir estructuras de daño
+</div>
+
+</div>
+
+</section>
+
+<!-- ESTRUCTURA -->
+
+<section id="estructura" class="panel">
+
+<h2>Estructura del sistema</h2>
+
+<div class="grid">
+
+<div class="card">
+<strong>Agresor</strong>
+Procesos de radicalización, captación,
+difusión ideológica y sostenimiento operativo.
+</div>
+
+<div class="card">
+<strong>Víctima</strong>
+Victimización directa, indirecta,
+secundaria y digital.
+</div>
+
+<div class="card">
+<strong>Financiación ilícita</strong>
+Criptoactivos, redes opacas,
+crowdfunding y flujos económicos digitales.
+</div>
+
+<div class="card">
+<strong>OSINT</strong>
+Observación de patrones abiertos,
+narrativas y riesgos.
+</div>
+
+<div class="card">
+<strong>Entorno digital</strong>
+Persistencia del daño y exposición pública.
+</div>
+
+<div class="card">
+<strong>Prevención</strong>
+Detección temprana y análisis estratégico.
+</div>
+
+</div>
+
+</section>
+
+<!-- FINANCIACION -->
+
+<section id="financiacion" class="panel">
+
+<h2>Financiación ilícita</h2>
+
+<div class="grid">
+
+<div class="card">
+<strong>Criptoactivos</strong>
+Movimientos descentralizados,
+pseudonimato y fragmentación financiera.
+</div>
+
+<div class="card">
+<strong>Crowdfunding</strong>
+Captación emocional mediante discurso ideológico.
+</div>
+
+<div class="card">
+<strong>Redes informales</strong>
+Transferencias difíciles de rastrear.
+</div>
+
+<div class="card">
+<strong>Economía digital</strong>
+Plataformas, anonimato y movilidad internacional.
+</div>
+
+</div>
+
+<div class="live-panel">
+
+<div class="live-card">
+<div class="metric">87%</div>
+<div class="metric-label">
+Flujos financieros detectados
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+<div class="live-card">
+<div class="metric">42</div>
+<div class="metric-label">
+Nodos económicos vinculados
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+<div class="live-card">
+<div class="metric">LIVE</div>
+<div class="metric-label">
+Monitorización activa
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+</div>
+
+<div class="network">
+
+<div class="world"></div>
+
+<div class="node"
+data-label="Cripto"
+style="top:100px;left:30%;">
+</div>
+
+<div class="node"
+data-label="Crowdfunding"
+style="top:180px;left:50%;background:#ff5bd7;box-shadow:0 0 20px #ff5bd7;">
+</div>
+
+<div class="node"
+data-label="Transferencias"
+style="top:90px;left:70%;background:#ffcc5a;box-shadow:0 0 20px #ffcc5a;">
+</div>
+
+<div class="line"
+style="width:220px;top:140px;left:30%;transform:rotate(10deg);">
+</div>
+
+<div class="line"
+style="width:180px;top:150px;left:50%;transform:rotate(-20deg);">
+</div>
+
+</div>
+
+</section>
+
+<!-- VICTIMAS -->
+
+<section id="victimas" class="panel">
+
+<h2>Victimología</h2>
+
+<div class="grid">
+
+<div class="card">
+<strong>Victimización directa</strong>
+Daño inmediato físico y psicológico.
+</div>
+
+<div class="card">
+<strong>Victimización indirecta</strong>
+Impacto sobre familiares y entorno social.
+</div>
+
+<div class="card">
+<strong>Victimización secundaria</strong>
+Revictimización institucional y mediática.
+</div>
+
+<div class="card">
+<strong>Revictimización digital</strong>
+Persistencia online del trauma.
+</div>
+
+</div>
+
+<div class="live-panel">
+
+<div class="live-card">
+<div class="metric">74%</div>
+<div class="metric-label">
+Impacto psicológico prolongado
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+<div class="live-card">
+<div class="metric">61%</div>
+<div class="metric-label">
+Revictimización mediática
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+<div class="live-card">
+<div class="metric">89%</div>
+<div class="metric-label">
+Persistencia digital del daño
+</div>
+<div class="bar"><span></span></div>
+</div>
+
+</div>
+
+</section>
+
+<!-- DIGITAL -->
+
+<section id="digital" class="panel">
+
+<h2>Dimensión digital</h2>
+
+<div class="grid">
+
+<div class="card">
+<strong>Redes sociales</strong>
+Amplificación del discurso y del trauma.
+</div>
+
+<div class="card">
+<strong>Medios</strong>
+Narrativa del evento violento.
+</div>
+
+<div class="card">
+<strong>Huella digital</strong>
+Persistencia y exposición continua.
+</div>
+
+<div class="card">
+<strong>Propaganda</strong>
+Difusión ideológica extremista.
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="line-terminal">
+> Detectando difusión de propaganda...
+</div>
+
+<div class="line-terminal">
+> Analizando narrativa extremista...
+</div>
+
+<div class="line-terminal">
+> Evaluando impacto emocional digital...
+</div>
+
+<div class="line-terminal">
+> Escaneo de redes sociales activo...
+</div>
+
+<div class="line-terminal">
+> Persistencia digital detectada...
+</div>
+
+</div>
+
+</section>
+
+<!-- OSINT -->
+
+<section id="osint" class="panel">
+
+<h2>OSINT Intelligence System</h2>
+
+<div class="grid">
+
+<div class="card">
+<strong>Observación</strong>
+Monitorización de fuentes abiertas.
+</div>
+
+<div class="card">
+<strong>Detección</strong>
+Identificación de patrones de riesgo.
+</div>
+
+<div class="card">
+<strong>Análisis</strong>
+Conexión de actores y redes digitales.
+</div>
+
+<div class="card">
+<strong>Ética</strong>
+Límites legales y protección de datos.
+</div>
+
+</div>
+
+<div class="network">
+
+<div class="world"></div>
+
+<div class="node"
+data-label="Telegram"
+style="top:80px;left:35%;">
+</div>
+
+<div class="node"
+data-label="Dark Web"
+style="top:240px;left:48%;background:#c8ff6d;box-shadow:0 0 20px #c8ff6d;">
+</div>
+
+<div class="node"
+data-label="X / Twitter"
+style="top:150px;left:68%;background:#ff5bd7;box-shadow:0 0 20px #ff5bd7;">
+</div>
+
+<div class="line"
+style="width:220px;top:130px;left:35%;transform:rotate(10deg);">
+</div>
+
+<div class="line"
+style="width:180px;top:180px;left:48%;transform:rotate(-20deg);">
+</div>
+
+</div>
+
+<div class="terminal">
+
+<div class="line-terminal">
+> Escaneo OSINT iniciado...
+</div>
+
+<div class="line-terminal">
+> Analizando nodos digitales...
+</div>
+
+<div class="line-terminal">
+> Conectando patrones conductuales...
+</div>
+
+<div class="line-terminal">
+> Riesgo de radicalización detectado...
+</div>
+
+<div class="line-terminal">
+> Sistema operativo activo...
+</div>
+
+</div>
+
+</section>
+
+<!-- METODOLOGIA -->
+
+<section id="metodologia" class="panel">
+
+<h2>Metodología</h2>
+
+<p>
+
+La investigación adopta un enfoque cualitativo,
+criminológico y victimológico,
+combinando análisis documental,
+revisión bibliográfica,
+observación OSINT
+y estudio de estructuras narrativas y digitales.
+
+</p>
+
+<div class="terminal">
+
+<div class="line-terminal">
+> Revisando doctrina criminológica...
+</div>
+
+<div class="line-terminal">
+> Analizando estudios victimológicos...
+</div>
+
+<div class="line-terminal">
+> Integrando análisis OSINT...
+</div>
+
+<div class="line-terminal">
+> Comparando normativa internacional...
+</div>
+
+<div class="line-terminal">
+> Modelo metodológico completado...
+</div>
+
+</div>
+
+</section>
+
+<!-- CIERRE -->
+
+<section id="cierre" class="panel">
+
+<h2>Cierre</h2>
+
+<p>
+
+La financiación ilícita no solo sostiene estructuras terroristas:
+también amplifica el daño,
+prolonga la victimización
+y perpetúa la exposición digital del trauma.
+
+</p>
+
+<p>
+
+El uso de herramientas OSINT permite comprender mejor
+las dinámicas de propagación,
+riesgo y victimización,
+sin perder el enfoque ético,
+jurídico y humano.
+
+</p>
+
+</section>
+
+</div>
+
+<script>
+
+function show(id,btn){
+
+document.querySelectorAll('.panel')
+.forEach(p=>p.classList.remove('active'));
+
+document.getElementById(id)
+.classList.add('active');
+
+document.querySelectorAll('.tab')
+.forEach(t=>t.classList.remove('active'));
+
+btn.classList.add('active');
+}
+
+</script>
+
+</body>
+</html>
